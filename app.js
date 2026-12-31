@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-let type='day', current=[], saved=[], previewMode=false, configured=false, bookingConfigured=false, bookingSandbox=false, travelpayoutsWidget=false, liveState=null, busy=false;
+let type='day', current=[], saved=[], previewMode=false, bookingConfigured=false, bookingSandbox=false, travelpayoutsWidget=false, whiteLabelUrl='';
 try { saved=JSON.parse(localStorage.getItem('det-saved')||'[]'); if(!Array.isArray(saved)) saved=[]; } catch {}
 function option(value,label){const o=document.createElement('option');o.value=value;o.textContent=label;return o}
 function fill(el,items){items.forEach(([v,l])=>el.append(option(v,l)))}
@@ -213,10 +213,6 @@ function makeTrips(){
 function title(t){return (t.stops||[t.c,t.next].filter((c,i)=>i===0||t.type==='multi')).map(c=>c.name).join(' → ')}
 function saveTrip(t){const i=saved.findIndex(s=>s.key===t.key);if(i>=0)saved.splice(i,1);else saved.push(t);try{localStorage.setItem('det-saved',JSON.stringify(saved))}catch{} updateCount()}
 function updateCount(){$('savedCount').textContent=saved.length}
-function flightLink(from,to,date,people){
- const q='Flights from '+from+' to '+to+' on '+date+' for '+people+' adult'+(people===1?'':'s');
- return 'https://www.google.com/travel/flights?q='+encodeURIComponent(q);
-}
 function mapLink(from,to){return 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode=transit'}
 function link(label,url){const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
@@ -243,37 +239,25 @@ function details(t,container){
  panel.append(timeline);
  for(const c of t.stops)panel.append(el('strong','','Ideas in '+c.name),el('p','route',c.ideas.join('  ·  ')));
  const actions=el('div','actions');
- if(t.live){
-  t.bookingLinks.forEach((item,i)=>actions.append(link('Book with '+item.agent+(t.bookingLinks.length>1?' · ticket '+(i+1):'')+' ↗',item.url)));
- }else if(t.type!=='multi'&&t.end===t.origin){
-  const q='Return flights '+t.origin+' to '+t.c.id+' departing '+t.date+' returning '+t.returnDate+' '+t.people+' adults';
-  actions.append(link('Find flights · Google Flights ↗','https://www.google.com/travel/flights?hl=en&gl=uk&q='+encodeURIComponent(q)));
- }else{
-  actions.append(link('Search outbound flight ↗',flightLink(t.origin,t.c.id,t.date,t.people)));
-  for(const leg of t.onward)actions.append(link(leg.from.name+' → '+leg.to.name+' flights ↗',flightLink(leg.from.id,leg.to.id,leg.date,t.people)));
-  actions.append(link('Search return flight ↗',flightLink(t.finalCity.id,t.end,t.returnDate,t.people)));
- }
+ const partner=el('button','','Search flights with Travelpayouts ↗');
+ partner.onclick=()=>openTravelpayouts();
+ actions.append(partner);
  if(t.home)actions.append(link('Home to departure airport ↗',mapLink(t.home,airportName(t.origin)+' airport')));
  for(const c of t.stops)actions.append(link(c.name+' airport to city ↗',mapLink(c.airport+' airport',c.name+' city centre')));
  actions.append(link('City to return airport ↗',mapLink(t.finalCity.name+' city centre',t.finalCity.airport+' airport')));
  if(t.end!==t.origin){
-  panel.append(el('p','route',t.live?'UK onward travel is separate and excluded from the flight fare.':'UK onward travel is separate and excluded from the sample fare.'));
-  actions.append(link('UK onward flight search ↗',flightLink(t.end,t.origin,t.returnDate,t.people)));
+  panel.append(el('p','route','UK onward travel is separate and excluded from the sample fare.'));
   actions.append(link('Compare UK ground travel ↗',mapLink(airportName(t.end)+' airport',airportName(t.origin)+' airport')));
  }
  const save=el('button','',saved.some(s=>s.key===t.key)?'Remove saved':'♡ Save trip');
  save.onclick=()=>{saveTrip(t);save.textContent=saved.some(s=>s.key===t.key)?'Remove saved':'♡ Save trip'};
- actions.append(save);panel.append(actions,el('p','route',t.live?'Flight prices and times are from Skyscanner. Airport transfer times are estimates. Confirm the final fare with the booking partner.':'Partner searches may require you to confirm dates, airports and fares. Transfers and flight availability are illustrative.'));
- if(t.live&&t.bookingLinks.length>1)panel.append(el('p','route','This journey requires separate bookings. Check every ticket is available before booking.'));
+ actions.append(save);panel.append(actions,el('p','route','Sample flights and transfers are illustrative. Confirm times and prices with the booking partner.'));
  const choose=el('button','details','Choose trip & find hotels ↓'),hotelArea=el('div','hotel-area');hotelArea.hidden=true;
  choose.onclick=()=>{
   if(hotelArea.hidden){hotelArea.replaceChildren();hotelArea.append(hotelPlanner(t))}
   hotelArea.hidden=!hotelArea.hidden;choose.textContent=hotelArea.hidden?'Choose trip & find hotels ↓':'Close hotel options ↑';
  };
  panel.append(choose,hotelArea);
- const direct=el('p','route','Airline websites (search again for your route) · ');
- direct.append(link('Ryanair ↗','https://www.ryanair.com/gb/en/flights'),document.createTextNode(' · '),link('easyJet ↗','https://www.easyjet.com/en/home.html'));
- if(!t.live)panel.append(direct);
  const credits=el('p','route','Image credits · ');
  for(const c of t.stops){
   const m=cityMedia[c.id];credits.append(link(c.name+' · '+m.author,m.source),document.createTextNode(' · '),link('Licence',m.license),document.createTextNode(' · '));
@@ -407,7 +391,7 @@ function routeHeading(t){
 function render(){
  const list=$('results');list.replaceChildren();
  const sorted=[...current].sort((a,b)=>$('sort').value==='time'?b.firstMinutes-a.firstMinutes:a.price-b.price);
- if(!sorted.length){list.append(el('div','empty',previewMode?'No example routes match these choices.':'No matching live flights found in the routes searched so far.'));appendLiveMore(list);return}
+ if(!sorted.length){list.append(el('div','empty','No example routes match these choices.'));return}
  for(const t of sorted.slice(0,visibleCount)){
   const card=el('article','trip'), main=el('div','trip-main');
   const tile=el('div','city-tile photo-tile');tile.append(destinationPhoto(t.c));
@@ -419,7 +403,7 @@ function render(){
   info.append(flightLine('Out',t.airline,t.depart,t.land,UK,t.c.zone,t.airlineLogo,t.flightStops?.[0]));
   t.onward.forEach((leg,i)=>info.append(flightLine('Leg '+(i+2),leg.airline,leg.depart,leg.land,leg.from.zone,leg.to.zone,leg.logo,leg.stops)));
   info.append(flightLine('Return',t.returnAirline,t.returnFlight,t.ukLand,t.finalCity.zone,UK,t.returnLogo,t.flightStops?.at(-1)));
-  info.append(el('div','flight-meta',t.live?'Local times · Skyscanner':'Local times · Sample flights')); 
+  info.append(el('div','flight-meta','Local times · Sample flights')); 
   main.append(tile,info);
   const time=el('div','timebox');time.append(el('strong','',duration(t.firstMinutes)),el('small','',t.type==='day'?'in '+t.c.name:'estimated city time'));
   const price=el('div','pricebox');price.append(el('strong','','£'+Number(t.price).toLocaleString('en-GB',{minimumFractionDigits:t.live?2:0,maximumFractionDigits:2})),el('small','',t.live?' flights total':' flights total · sample'),el('div','flight-meta','£'+(t.price/t.people).toFixed(t.live?2:0)+' / person'));
@@ -430,10 +414,7 @@ function render(){
  if(sorted.length>visibleCount){
   const more=el('button','details more-results','Show more trips ('+(sorted.length-visibleCount)+' remaining)');
   more.onclick=()=>{visibleCount+=14;render()};list.append(more);
- }else appendLiveMore(list);
-}
-function appendLiveMore(list){
- if(!previewMode&&liveState?.hasMore){const b=el('button','details more-results','Search more routes');b.disabled=busy;b.onclick=loadLiveBatch;list.append(b)}
+ }
 }
 function showModal(title,content){$('modalTitle').textContent=title;$('modalBody').replaceChildren(content);$('modal').showModal()}
 function paragraph(s){return el('p','',s)}
@@ -466,76 +447,30 @@ $('searchForm').onsubmit=async e=>{
  if(type==='multi'&&!$('multiAnywhere').checked&&!cityChecks.some(i=>i.checked)){showModal('Choose places to include',paragraph('Select at least one city or turn on Anywhere in Europe.'));return}
  if(dateMode==='exact'&&($('date').value<today||(type!=='day'&&$('returnDate').value<$('date').value)))return;
  if(type!=='day'&&dateMode==='exact'){const n=daysBetween($('date').value,$('returnDate').value);const min=type==='weekend'?1:2,max=type==='weekend'?3:10;if(n<min||n>max){showModal('Check your trip length',paragraph('Choose dates between '+min+' and '+max+' nights apart.'));return}}
- if(dateMode==='exact'&&($('date').value>addDays(today,FREE_DAYS)||$('returnDate').value>addDays(today,FREE_DAYS))){
+ if(dateMode==='exact'&&($('date').value>addDays(today,FREE_DAYS)||(type!=='day'&&$('returnDate').value>addDays(today,FREE_DAYS)))){
   const body=el('div');body.append(paragraph('Searches beyond 14 days are planned for Premium. Choose a date within the next 14 days to continue in this prototype.'));
   showModal('Premium search',body);return;
  }
  $('resultTitle').textContent=type==='day'?'Day trip options':type==='weekend'?'Weekend options':'Multi-leg options';
  const range=dateMode==='flex'?'Next 14 days':dayLabel($('date').value)+' – '+dayLabel(type==='day'?$('date').value:$('returnDate').value);
  $('resultSubtitle').textContent='Routes from '+airportName($('origin').value)+' · '+range;
- if(previewMode){visibleCount=14;current=makeTrips();render();note('Sample preview · Flights, prices and airlines are illustrative.'+(bookingConfigured?' Hotel search is available in trip details.':''));return}
- if(!configured){showModal('Connect Skyscanner',paragraph('Run the local app with an approved Skyscanner API key, or choose Explore sample trips.'));return}
- await startLiveSearch(readCriteria());
+ openTravelpayouts();
 };
 $('sort').onchange=()=>{visibleCount=14;render()};
 updateCount();
-function readCriteria(){
- return {type,origin:$('origin').value,returnAirports:returnChecks.filter(i=>i.checked).map(i=>i.value),
-  destination:$('destination').value,cityIds:cityChecks.filter(i=>i.checked).map(i=>i.value),anywhere:$('multiAnywhere').checked,
-  people:+$('people').value,minHours:+$('minHours').value,dateMode,date:$('date').value,
-  returnDate:type==='day'?$('date').value:$('returnDate').value,
-  minNights:type==='day'?0:+$('minNights').value,maxNights:type==='day'?0:+$('maxNights').value};
-}
 function note(text){$('connectionNote').textContent=text}
-async function loadLiveBatch(){
- if(busy||!liveState?.hasMore)return;
- busy=true;$('searchButton').disabled=true;
- const state=liveState;
- try{
-  for(let i=0;i<3&&state.hasMore;i++){
-   note('Searching Skyscanner for flights matching your criteria…');
-   const response=await fetch('/api/flights/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({criteria:state.criteria,offset:state.offset})});
-   const data=await response.json();
-   if(!response.ok)throw Error(data.error||'Live search could not be completed.');
-   const found=data.results.map(t=>({...t,home:state.home}));
-   const merged=new Map([...current,...found].map(t=>[t.key,t]));current=[...merged.values()];
-   state.offset=data.nextOffset;state.hasMore=data.hasMore;
-   if(current.length>=8)break;
-  }
-  note(current.length+' matching flight options found. '+(state.hasMore?'More routes remain to be searched.':'Search complete for the selected destinations and dates.'));
- }catch(error){
-  note(error.message+' You can retry this search.');
- }finally{
-  busy=false;$('searchButton').disabled=false;render();
- }
-}
-async function startLiveSearch(criteria){
- liveState={criteria,offset:0,hasMore:true,home:$('home').value.trim()};
- current=[];visibleCount=14;render();
- await loadLiveBatch();
-}
 async function checkConnection(){
- $('searchButton').disabled=true;
  try{
   if(location.protocol==='file:')throw Error('Local server required');
   const response=await fetch('/api/status');if(!response.ok)throw Error('Local server required');
-  const data=await response.json();configured=Boolean(data.configured);bookingConfigured=Boolean(data.bookingConfigured);bookingSandbox=Boolean(data.bookingSandbox);travelpayoutsWidget=Boolean(data.travelpayoutsWidget);
- }catch{configured=false}
- if(configured){
-  note('Skyscanner configured. Choose your criteria and select Find trips.');
-  $('connectionActions').hidden=true;
-  $('results').replaceChildren(el('div','empty','Choose your trip preferences to search live flights.'));
- }else{
-  note(bookingConfigured?(bookingSandbox?'Booking.com sandbox configured. Explore sample trips to test hotel searches.':'Booking.com configured. Explore sample trips to search hotels while Skyscanner access is pending.'):'Live flights need approved Skyscanner partner access.');
-  $('connectionActions').hidden=false;
-  $('results').replaceChildren(el('div','empty','Connect Skyscanner to see live flight results, or explore the sample preview.'));
- }
- $('searchButton').disabled=false;
+  const data=await response.json();bookingConfigured=Boolean(data.bookingConfigured);bookingSandbox=Boolean(data.bookingSandbox);travelpayoutsWidget=Boolean(data.travelpayoutsWidget);whiteLabelUrl=data.whiteLabelUrl||'';
+ }catch{}
+ note(travelpayoutsWidget||whiteLabelUrl?'Flight searches open with Travelpayouts. Verify schedules, prices and transfers before booking.':'Travelpayouts setup is needed to activate live flight searches.');
+ $('connectionActions').hidden=false;
+ $('results').replaceChildren(el('div','empty','Choose your preferences and select Find trips to open the partner search.'));
 }
 $('previewButton').onclick=()=>{
- previewMode=true;liveState=null;visibleCount=14;current=makeTrips();render();
+ previewMode=true;visibleCount=14;current=makeTrips();render();
  note('Sample preview · Flights, prices and airlines are illustrative.');
- $('connectionActions').hidden=true;
 };
-
 checkConnection();

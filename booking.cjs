@@ -1,5 +1,5 @@
 const {cities}=require('./catalog.js');
-const {localDate,addDays}=require('./skyscanner.cjs');
+const {localDate,addDays}=require('./dates.cjs');
 const centers={AMS:[52.3731,4.8926],CDG:[48.8566,2.3522],BER:[52.5200,13.4050],BCN:[41.3851,2.1734],DUB:[53.3498,-6.2603],AGP:[36.7213,-4.4214],BRU:[50.8503,4.3517]};
 const cityIds=new Set(cities.map(c=>c.id));
 function validDate(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s+'T12:00:00Z'))&&new Date(s+'T12:00:00Z').toISOString().slice(0,10)===s}
