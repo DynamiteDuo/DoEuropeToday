@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-let type='day', current=[], saved=[], previewMode=false, bookingConfigured=false, bookingSandbox=false, travelpayoutsWidget=false, whiteLabelUrl='';
+let type='day', current=[], saved=[], previewMode=false, bookingConfigured=false, bookingSandbox=false;
 try { saved=JSON.parse(localStorage.getItem('det-saved')||'[]'); if(!Array.isArray(saved)) saved=[]; } catch {}
 function option(value,label){const o=document.createElement('option');o.value=value;o.textContent=label;return o}
 function fill(el,items){items.forEach(([v,l])=>el.append(option(v,l)))}
@@ -239,9 +239,7 @@ function details(t,container){
  panel.append(timeline);
  for(const c of t.stops)panel.append(el('strong','','Ideas in '+c.name),el('p','route',c.ideas.join('  ·  ')));
  const actions=el('div','actions');
- const partner=el('button','','Search flights with Travelpayouts ↗');
- partner.onclick=()=>openTravelpayouts();
- actions.append(partner);
+ 
  if(t.home)actions.append(link('Home to departure airport ↗',mapLink(t.home,airportName(t.origin)+' airport')));
  for(const c of t.stops)actions.append(link(c.name+' airport to city ↗',mapLink(c.airport+' airport',c.name+' city centre')));
  actions.append(link('City to return airport ↗',mapLink(t.finalCity.name+' city centre',t.finalCity.airport+' airport')));
@@ -454,23 +452,17 @@ $('searchForm').onsubmit=async e=>{
  $('resultTitle').textContent=type==='day'?'Day trip options':type==='weekend'?'Weekend options':'Multi-leg options';
  const range=dateMode==='flex'?'Next 14 days':dayLabel($('date').value)+' – '+dayLabel(type==='day'?$('date').value:$('returnDate').value);
  $('resultSubtitle').textContent='Routes from '+airportName($('origin').value)+' · '+range;
- openTravelpayouts();
+ previewMode=true;visibleCount=14;current=makeTrips();render();
+ note('Sample preview · Flights, prices and airlines are illustrative. Live search is not yet connected.');
+ $('previewResults').scrollIntoView({behavior:'smooth',block:'start'});
 };
 $('sort').onchange=()=>{visibleCount=14;render()};
 updateCount();
 function note(text){$('connectionNote').textContent=text}
 async function checkConnection(){
  try{
-  if(location.protocol==='file:')throw Error('Local server required');
-  const response=await fetch('/api/status');if(!response.ok)throw Error('Local server required');
-  const data=await response.json();bookingConfigured=Boolean(data.bookingConfigured);bookingSandbox=Boolean(data.bookingSandbox);travelpayoutsWidget=Boolean(data.travelpayoutsWidget);whiteLabelUrl=data.whiteLabelUrl||'';
+  const response=await fetch('/api/status');if(!response.ok)return;
+  const data=await response.json();bookingConfigured=Boolean(data.bookingConfigured);bookingSandbox=Boolean(data.bookingSandbox);
  }catch{}
- note(travelpayoutsWidget||whiteLabelUrl?'Flight searches open with Travelpayouts. Verify schedules, prices and transfers before booking.':'Travelpayouts setup is needed to activate live flight searches.');
- $('connectionActions').hidden=false;
- $('results').replaceChildren(el('div','empty','Choose your preferences and select Find trips to open the partner search.'));
 }
-$('previewButton').onclick=()=>{
- previewMode=true;visibleCount=14;current=makeTrips();render();
- note('Sample preview · Flights, prices and airlines are illustrative.');
-};
 checkConnection();

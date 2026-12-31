@@ -1,24 +1,20 @@
 # DoEuropeToday
 
-DoEuropeToday uses Travelpayouts White Label for flight searches. Booking.com accommodation search remains available with its own partner access.
+DoEuropeToday is a UK-focused European trip planner. Live flight search is awaiting approved provider access. Booking.com accommodation search remains available with its own partner access.
 
 ## Run locally
 
 Install Node.js 20 or later. On macOS open **Start DoEuropeToday.command**, or run `npm start` from this folder. Open http://localhost:3000.
 
-For local testing, open **Find trips** and save your public HTTPS White Label address in the dialog. The address must be supplied by Travelpayouts. No flight API key is needed for these links.
+## Host on Render
 
-## Configure the hosted site
+Use `npm start` as the start command and set `HOST=0.0.0.0`. Render supplies the port.
 
-Set `TRAVELPAYOUTS_WHITE_LABEL_URL` in the hosting environment to your public White Label address. This makes prefilled links available to all visitors. Use `HOST=0.0.0.0` on Render, with `npm start` as the start command.
+## Flight search
 
-To embed the search widget, follow the [Travelpayouts widget setup guide](https://support.travelpayouts.com/hc/en-us/articles/26857907357458-Setting-up-a-White-Label-with-Widget-type). Install the generated code in the three files described in [travelpayouts/README.md](travelpayouts/README.md), then redeploy. Only install code from your own trusted account.
+The planner currently displays illustrative sample trips, including estimated transfer times. Flights, prices and airlines are not live and cannot be booked from the sample results. KAYAK integration is planned subject to approval and access to its documentation. See [flight-provider-plan.md](flight-provider-plan.md).
 
-## Search limitations
-
-Travelpayouts controls flight availability, prices and displayed results. DoEuropeToday cannot automatically filter the partner results by time in the city or airport transfers. Travellers must verify these details before booking. Flexible and anywhere choices are narrowed to a selected route and dates in the search dialog. Multi-leg and different-return-airport trips create separate one-way searches. The provider's documented link format omits the year, so travellers should verify dates.
-
-The sample preview uses illustrative flights and prices. The 14-day date limit is enforced. Premium subscriptions and payments are not implemented. Live ground transport and hotel routing are not yet connected.
+The free 14-day limit is enforced in the interface. Premium subscriptions and payments are not implemented. Live ground transport is not connected.
 
 ## Hotels
 
