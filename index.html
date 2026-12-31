@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DoEuropeToday — Find your next European escape</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="DoEuropeToday home"><span class="brandmark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 25 31 8 21 31 17 21 8 25Z" fill="white"/><path d="m17 21 14-13-10 23" fill="#aaf0d9"/></svg></span><span>DoEurope<span class="brandaccent">Today</span></span></a>
+  <nav aria-label="Main navigation"><button class="navlink active" data-panel="explore">Explore trips</button><button class="navlink" data-panel="how">How it works</button><button class="navlink" data-panel="pricing">Pricing</button></nav>
+  <button class="savedbtn" data-panel="saved"><span aria-hidden="true">♡</span> Saved <b id="savedCount">0</b></button>
+</header>
+<main>
+<section class="hero">
+ <div class="hero-inner">
+  <div class="hero-copy"><div class="eyebrow"><span class="spark">✦</span> YOUR EUROPEAN TRIP PLANNER</div>
+   <h1>Europe is closer<br>than you think<span class="dot">.</span></h1>
+   <p>Find affordable trips with more time to explore.<br class="desktop"> We connect the dots from home to city and back.</p>
+  </div>
+  <div class="map-art" aria-hidden="true">
+   <svg viewBox="0 0 560 295" role="presentation">
+    <defs><pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#75b9aa" opacity=".5"/></pattern><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#306e62" flood-opacity=".16"/></filter></defs>
+    <rect x="5" y="6" width="550" height="280" rx="28" fill="url(#dots)"/>
+    <path d="M268 5 292 15 304 38 297 54 277 62 267 81 249 89 239 108 215 112 202 103 184 112 174 101 183 84 203 79 214 62 233 59 242 40 252 27Z" fill="#b5d9a4" stroke="#9ac58f" stroke-width="2"/>
+    <path d="m157 35 15 9 5 20-8 14 6 12-10 12-15-6-3-14-11-9 7-15-2-12Z M132 79l11 6-3 15-14 8-9-6 5-15Z" fill="#91cba8" stroke="#76b797" stroke-width="2"/>
+    <path d="m237 113 17-12 22 5 20-13 21 3 13-13 23 9 17-8 20 11 18-5 23 15 15-2 21 17 25 5 12 19-16 19-27 7-19 18-30-2-17 17-22-2-15-15-23 4-17-12-18 10-17-8-15 5-15-16-21-3-12-17 8-18Z" fill="#c0dfa9" stroke="#9bc691" stroke-width="2"/>
+    <path d="m225 179 26 7 12 20-14 19-27 8-24-8-7-18 10-20Z M340 186l14 9 4 18 20 17 8 18-12 3-14-16-16-7-9-18-9-10Z M407 190l19 6 12 21-7 14-12-9-9-19Z" fill="#b0d79f" stroke="#9bc691" stroke-width="2"/>
+    <path d="M158 89 Q220 27 289 116 M158 89 Q221 108 249 168 M289 116 Q341 96 382 160" fill="none" stroke="#237c70" stroke-width="2.6" stroke-dasharray="6 6" stroke-linecap="round"/>
+    <g fill="#f4775e" stroke="#fff" stroke-width="3"><circle cx="158" cy="89" r="7"/><circle cx="289" cy="116" r="7"/><circle cx="249" cy="168" r="7"/><circle cx="382" cy="160" r="7"/></g>
+    <g filter="url(#shadow)" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#174c42">
+     <g transform="translate(94 105)"><rect width="69" height="25" rx="12" fill="white"/><text x="12" y="17">London</text></g>
+     <g transform="translate(268 77)"><rect width="96" height="25" rx="12" fill="white"/><text x="11" y="17">Amsterdam</text></g>
+     <g transform="translate(202 182)"><rect width="51" height="25" rx="12" fill="white"/><text x="11" y="17">Paris</text></g>
+     <g transform="translate(392 147)"><rect width="66" height="25" rx="12" fill="white"/><text x="11" y="17">Berlin</text></g>
+    </g>
+    <g transform="translate(218 49) rotate(20)"><path d="M0 10 27 0 17 20 12 12 0 10Z" fill="#f47860" stroke="#fff" stroke-width="2"/></g>
+    <g transform="translate(470 43)" stroke="#479486" fill="none" stroke-width="1.5"><circle r="18"/><path d="M0 -14 4 0 0 14 -4 0Z" fill="#479486"/><path d="M-23 0h46M0 -23v46"/></g>
+   </svg>
+  </div>
+ </div>
+</section>
+<section class="content">
+ <div class="searchcard">
+  <div class="tabs" role="tablist" aria-label="Trip type">
+   <button class="tab selected" data-type="day" role="tab" aria-selected="true"><span>☀</span> Day trip</button>
+   <button class="tab" data-type="weekend" role="tab" aria-selected="false"><span>▣</span> Weekend</button>
+   <button class="tab" data-type="multi" role="tab" aria-selected="false"><span>↝</span> Multi-leg</button>
+  </div>
+  <form id="searchForm">
+   <div class="fields">
+    <label class="field"><span>Departure airport</span><select id="origin"></select></label>
+    <label class="field" id="destinationField"><span>Destination (optional)</span><select id="destination"></select></label>
+    <label class="field"><span>Travellers</span><select id="people"><option value="1">1 adult</option><option value="2">2 adults</option><option value="3">3 adults</option><option value="4">4 adults</option></select></label>
+   </div>
+   <section id="lengthOptions" class="multi-options" hidden>
+    <div class="range-heading"><strong>Number of nights</strong><span id="nightsSummary"></span></div>
+    <div class="dual-range" id="nightsRange">
+     <div class="range-track"></div>
+     <input id="minNights" type="range" min="2" max="10" value="2" aria-label="Minimum nights">
+     <input id="maxNights" type="range" min="2" max="10" value="4" aria-label="Maximum nights">
+    </div>
+    <div class="range-ends"><span id="lengthMin">2 nights</span><span id="lengthMax">10 nights</span></div>
+   </section>
+   <section id="multiFields" class="multi-options" hidden>
+    <div class="multi-cities">
+     <strong>Places to include</strong>
+     <label class="airport-check"><input id="multiAnywhere" type="checkbox" checked> Anywhere in Europe</label>
+     <p class="pref-note">Tick cities you definitely want to visit. Anywhere lets us suggest stops when you select fewer than two.</p>
+     <div id="multiCities" class="airport-options"></div>
+    </div>
+   </section>
+   <fieldset class="date-choice">
+    <legend>When would you like to travel?</legend>
+    <div class="date-modes">
+     <label><input type="radio" name="dateMode" value="flex" checked> Flexible · next 14 days</label>
+     <label><input type="radio" name="dateMode" value="exact"> Exact dates</label>
+    </div>
+    <p id="flexNote" class="pref-note"></p>
+    <div id="exactDates" class="extra-fields" hidden>
+     <label class="field"><span>Departure date</span><input id="date" type="date"></label>
+     <label class="field" id="returnDateField"><span>Return date</span><input id="returnDate" type="date"></label>
+    </div>
+   </fieldset>
+   <details class="return-options">
+    <summary>Return airports <span id="returnSummary">Same as departure</span></summary>
+    <p>Happy to fly back to another UK airport? Select any additional airports to include.</p>
+    <div id="returnAirports" class="airport-options"></div>
+    <p class="pref-note">Your departure airport is always included. Travel from a different UK airport is shown separately.</p>
+   </details>
+   <details class="preferences"><summary>Trip preferences</summary>
+    <div class="extra-fields">
+     <label class="field"><span>Minimum city time (day trips)</span><select id="minHours"><option value="3">3 hours</option><option value="5" selected>5 hours</option><option value="7">7 hours</option><option value="9">9 hours</option></select></label>
+     <label class="field"><span>Home postcode or address (optional)</span><input id="home" type="text" placeholder="For airport travel directions"></label>
+    </div>
+    <p class="pref-note">Home directions open in your maps app when you choose a trip.</p>
+   </details>
+   <div class="search-bottom"><div class="hint"><span class="hint-icon">✓</span> Airport transfers included in your time estimate</div><div class="search-actions"><button class="details" id="travelpayoutsButton" type="button">Travelpayouts search ↗</button><button class="primary" id="searchButton" type="submit">Find trips <span>→</span></button></div></div>
+  </form>
+ </div>
+ <div class="results-head"><div><div class="section-kicker">TRIP DISCOVERY</div><h2 id="resultTitle">Your trip options</h2><p id="resultSubtitle">Compare routes by price and time on the ground.</p></div>
+ <label class="sort">Sort by <select id="sort"><option value="price">Lowest price</option><option value="time">Most city time</option></select></label></div>
+ <div class="demo-note" id="connectionNote" role="status">Checking Skyscanner connection…</div>
+ <div class="connection-actions" id="connectionActions" hidden><button class="details" id="previewButton" type="button">Explore sample trips</button><span>Run the local app with your approved Skyscanner API key to connect live flights.</span></div>
+ <div id="results" class="results"></div>
+</section>
+</main>
+<dialog id="modal"><div class="modal-top"><h2 id="modalTitle"></h2><button id="closeModal" aria-label="Close">×</button></div><div id="modalBody"></div></dialog>
+<footer>DoEuropeToday <span>·</span> Make the most of every trip.</footer>
+<script src="catalog.js"></script>
+<script src="assets.js"></script>
+<script src="app.js"></script>
+<script src="travelpayouts-links.js"></script>
+<script src="travelpayouts-ui.js"></script>
+</body></html>
